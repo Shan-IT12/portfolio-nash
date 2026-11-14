@@ -1,0 +1,17 @@
+Technology logos downloaded 2026-11-15. Brand marks belong to their respective owners.
+
+Devicon (MIT): https://github.com/devicons/devicon
+Source pattern: https://raw.githubusercontent.com/devicons/devicon/master/icons/{technology}/{technology}-{variant}.svg
+javascript-original, react-original, nodejs-original, express-original,
+mongodb-original, mysql-original, tailwindcss-original, vitejs-original,
+csharp-original, html5-original, css3-original, git-original, github-original,
+premierepro-original, illustrator-plain, canva-original.
+License: https://github.com/devicons/devicon/blob/master/LICENSE
+
+Claude: Simple Icons (CC0), brand color applied.
+https://raw.githubusercontent.com/simple-icons/simple-icons/develop/icons/claude.svg
+License: https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
+
+OpenAI: Lobe Icons (MIT).
+https://raw.githubusercontent.com/lobehub/lobe-icons/master/packages/static-svg/icons/openai.svg
+License: https://github.com/lobehub/lobe-icons/blob/master/LICENSE

@@ -1,0 +1,6 @@
+Tool: built-in image_gen
+Use case: background-extraction.
+Source: C:/Users/Nash Erestain/Downloads/aa81d4f8-d9df-44ec-949a-70438652bc1b.jpg
+Output: public/images/favorite-character-cutout.png
+
+Edit target: supplied anime character portrait with pale blue hair, blue uniform, ivory cape and crossed arms. Remove ONLY the muted gray-green background and replace with real alpha transparency. Preserve the exact supplied anime character, hairstyle, eyes, face, expression, colors, crisp linework, ivory cape, silver clasp, blue costume, belt, hands and crossed-arm pose. Keep complete supplied silhouette from top of hair to bottom edge, including both sides of cape. No redesign, no new effects, no new text, no shadow, no scenery, no checkerboard baked into pixels. Keep the original portrait canvas aspect ratio and alignment as closely as possible so the character can crossfade with a matching human portrait. Output transparent PNG.

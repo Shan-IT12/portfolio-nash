@@ -1,0 +1,5 @@
+﻿Tool: built-in image_gen (background-extraction)
+Source: public/images/nash-portrait.jpg
+Output: public/images/nash-cutout.png
+
+Use case: background-extraction. Edit target: supplied formal portrait. Remove ONLY the gray green studio background to actual alpha transparency. Preserve this exact person's face, glasses, hair, skin, ears, black suit white shirt black tie and pose, photorealistic likeness, no beautification or redrawing. Clean fine hair edges. Crop away unused empty space above hair so portrait fills frame from top of hair to chest, retaining both shoulders. Output a transparent PNG cutout with no text, no graphics, no backdrop, no checkerboard baked into pixels, no shadow. This cutout will be composited into an orange cream editorial developer ID badge in code.

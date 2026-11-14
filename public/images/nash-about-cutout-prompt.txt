@@ -1,0 +1,6 @@
+Tool: built-in image_gen
+Use case: background-extraction, identity-preserve.
+Source: C:/Users/Nash Erestain/Downloads/280f9924-ff9a-42d4-9e82-51ff0a5ecfea.jpg
+Output: public/images/nash-about-cutout.png
+
+Edit target: provided smiling formal portrait of the man with glasses and crossed arms. Remove ONLY the gray-green studio background, replacing it with real alpha transparency. Preserve the exact person's identity, facial features, smile, hair, eyeglasses, earrings, skin tone, black blazer, light blue open collar shirt, crossed arms, hands and pose without redesigning or retouching. Keep the entire supplied body from top of hair to lower jacket, both elbows and shoulders. Crop excess empty space above hair, with a small transparent margin around the silhouette. Clean fine hair edges and natural photographic detail. No text, no backdrop, no graphics, no shadow, no baked-in checkerboard. Output a transparent PNG cutout for a portfolio About Me section.

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.preview/
+.local-tools/
+.vercel/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+.DS_Store
+Thumbs.db

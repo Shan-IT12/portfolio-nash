@@ -1,0 +1,7 @@
+﻿STI College logo
+Official page: https://www.sti.edu/campuses/sanjosedelmonte
+Asset: https://www.sti.edu/images/stilogo-160.png
+
+Colegio de San Gabriel Arcangel logo
+Official page: https://cdsga-system.com/website/site/core.php
+Asset: https://cdsga-system.com/website/site/cdsga_logo_icon.png
