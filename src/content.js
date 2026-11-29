@@ -1,7 +1,7 @@
 export const STATS = [
-  { num: '7+', label: 'Projects' },
-  { num: '2+', label: 'Freelance Clients' },
-  { num: '∞',  label: 'Coffee Consumed' },
+  { num: '7+', label: 'Projects Built', note: 'Web apps, sites & creative works', icon: 'projects' },
+  { num: '2+', label: 'Freelance Clients', note: 'Custom design & development', icon: 'clients' },
+  { num: '∞',  label: 'Coffee Consumed', note: 'Fueling late-night builds', icon: 'coffee' },
 ];
 
 export const TECH = [
@@ -28,6 +28,37 @@ export const TECH = [
 export const SOFT = ['Problem Solving', 'Team Collaboration', 'Time Management', 'Critical Thinking', 'Adaptability'];
 export const LEARNING = ['Android Dev (Java)', 'AI / Prompt Eng.', 'REST APIs', 'Python'];
 export const SERVICES = ['Web Design', 'Landing Pages', 'Graphic Design', 'Video Editing'];
+
+export const PROCESS = [
+  {
+    step: '01',
+    phase: 'DISCOVER',
+    title: 'Understand the goal',
+    desc: 'Clarifying the idea, audience, and purpose so every layout and feature has a clear reason behind it.',
+    deliverable: 'Brief & scope',
+  },
+  {
+    step: '02',
+    phase: 'DESIGN',
+    title: 'Shape the experience',
+    desc: 'Mapping out clean structure, visual hierarchy, and interactive details that feel natural on every screen.',
+    deliverable: 'Layout & UI direction',
+  },
+  {
+    step: '03',
+    phase: 'BUILD',
+    title: 'Code with care',
+    desc: 'Turning designs into responsive, maintainable code while refining motion, accessibility, and speed.',
+    deliverable: 'Interactive build',
+  },
+  {
+    step: '04',
+    phase: 'LAUNCH',
+    title: 'Polish & ship',
+    desc: 'Testing across devices, deploying cleanly, and handing off a finished project ready for real users.',
+    deliverable: 'Live site & handoff',
+  },
+];
 
 export const PROJECTS = [
   {

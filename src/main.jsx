@@ -92,17 +92,58 @@ function Arrow({ direction = 'up' }) {
 }
 
 function Brand() {
-  return <a className="brand" href="#home" aria-label="Geoffrey Nash Erestain, home">GN<span>.</span></a>;
+  return (
+    <a className="brand-link" href="#home" aria-label="Geoffrey Nash Erestain, home">
+      <span className="brand" aria-hidden="true">GN<span>.</span></span>
+      <span className="brand-meta">
+        <strong>nash<span>.</span></strong>
+        <small><i aria-hidden="true" />Available</small>
+      </span>
+    </a>
+  );
 }
 
 function Header() {
+  const [scrolled, setScrolled] = React.useState(false);
+  const [active, setActive] = React.useState('');
+
+  React.useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (y < 240) setActive('');
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    if (!('IntersectionObserver' in window)) {
+      return () => window.removeEventListener('scroll', onScroll);
+    }
+
+    const targets = links.map(([id]) => document.getElementById(id)).filter(Boolean);
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible[0]) setActive(visible[0].target.id);
+    }, { rootMargin: '-32% 0px -52% 0px', threshold: [0.05, 0.25, 0.5] });
+
+    targets.forEach(el => observer.observe(el));
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
-    <header className="site-header">
+    <header className={'site-header' + (scrolled ? ' is-scrolled' : '')}>
       <div className="shell header-inner">
         <Brand />
         <nav aria-label="Main navigation">
           <ul className="nav-list">
-            {links.map(([id, label]) => <li key={id}><a href={'#' + id}>{label}</a></li>)}
+            {links.map(([id, label]) => (
+              <li key={id}>
+                <a href={'#' + id} aria-current={active === id ? 'location' : undefined}>{label}</a>
+              </li>
+            ))}
           </ul>
         </nav>
         <a className="hire" href={email}>Hire me <Arrow /></a>
@@ -111,58 +152,169 @@ function Header() {
   );
 }
 
-const heroStacks = ['React & JavaScript', 'Node.js & Express', 'MongoDB & MySQL', 'Tailwind CSS', 'HTML & CSS', 'Vite', 'Git & GitHub', 'OpenAI & Claude AI', 'C#'];
+const heroStacks = [
+  { label: 'React & JavaScript', logo: 'images/tech/react.svg', tag: 'Frontend' },
+  { label: 'Node.js & Express', logo: 'images/tech/nodejs.svg', tag: 'Backend' },
+  { label: 'MongoDB & MySQL', logo: 'images/tech/mongodb.svg', tag: 'Database' },
+  { label: 'Tailwind CSS', logo: 'images/tech/tailwindcss.svg', tag: 'Styling' },
+  { label: 'HTML & CSS', logo: 'images/tech/html5.svg', tag: 'Web Core' },
+  { label: 'Vite', logo: 'images/tech/vitejs.svg', tag: 'Tooling' },
+  { label: 'Git & GitHub', logo: 'images/tech/github.svg', tag: 'Workflow' },
+  { label: 'OpenAI & Claude AI', logo: 'images/tech/claude.svg', tag: 'AI APIs' },
+  { label: 'C#', logo: 'images/tech/csharp.svg', tag: 'Systems' },
+];
 
 function TechTypewriter({ active }) {
+  const [word, setWord] = React.useState(0);
   const [text, setText] = React.useState('');
+  const [paused, setPaused] = React.useState(false);
+  const stateRef = React.useRef({ word: 0, position: 0, deleting: false });
+
   React.useEffect(() => {
     if (!active) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer;
-    let word = 0, position = 0, deleting = false;
+
     const tick = () => {
-      const stack = heroStacks[word];
-      position += deleting ? -1 : 1;
-      setText(stack.slice(0, position));
-      let delay = deleting ? 40 : 85;
-      if (!deleting && position === stack.length) { deleting = true; delay = 1700; }
-      else if (deleting && position === 0) { deleting = false; word = (word + 1) % heroStacks.length; delay = 300; }
+      const current = stateRef.current;
+      const stack = heroStacks[current.word].label;
+      if (paused) {
+        timer = window.setTimeout(tick, 220);
+        return;
+      }
+      current.position += current.deleting ? -1 : 1;
+      setText(stack.slice(0, current.position));
+      let delay = current.deleting ? 36 : 78;
+      if (!current.deleting && current.position === stack.length) {
+        current.deleting = true;
+        delay = 1750;
+      } else if (current.deleting && current.position === 0) {
+        current.deleting = false;
+        current.word = (current.word + 1) % heroStacks.length;
+        setWord(current.word);
+        delay = 280;
+      }
       timer = window.setTimeout(tick, delay);
     };
+
     const restart = () => {
       window.clearTimeout(timer);
-      if (preference.matches) setText(heroStacks[0]);
-      else { word = 0; position = 0; deleting = false; setText(''); timer = window.setTimeout(tick, 200); }
+      if (preference.matches) {
+        setText(heroStacks[stateRef.current.word].label);
+      } else {
+        timer = window.setTimeout(tick, 180);
+      }
     };
+
     restart();
     preference.addEventListener('change', restart);
-    return () => { window.clearTimeout(timer); preference.removeEventListener('change', restart); };
-  }, [active]);
+    return () => {
+      window.clearTimeout(timer);
+      preference.removeEventListener('change', restart);
+    };
+  }, [active, paused]);
+
+  const cycleStack = () => {
+    const next = (stateRef.current.word + 1) % heroStacks.length;
+    stateRef.current = { word: next, position: heroStacks[next].label.length, deleting: true };
+    setWord(next);
+    setText(heroStacks[next].label);
+  };
+
+  const currentStack = heroStacks[word];
 
   return (
-    <div className="hero-stack">
-      <span className="sr-only">Tech stack: {heroStacks.join(', ')}.</span>
-      <span className="stack-symbol" aria-hidden="true">&lt;/&gt;</span>
-      <div aria-hidden="true"><span className="typewriter-caption">Building with</span><span className="typewriter-text">{text}<span className="typewriter-cursor" /></span></div>
-    </div>
+    <button
+      type="button"
+      className="hero-stack"
+      onClick={cycleStack}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      aria-label={`Currently building with ${currentStack.label}. Click to cycle tech stack.`}
+    >
+      <span className="sr-only">Tech stack: {heroStacks.map(item => item.label).join(', ')}.</span>
+      <span className="stack-symbol" aria-hidden="true" key={currentStack.logo}>
+        <img src={import.meta.env.BASE_URL + currentStack.logo} alt="" width="22" height="22" />
+      </span>
+      <div className="stack-copy" aria-hidden="true">
+        <span className="typewriter-caption">Building with · <em>{currentStack.tag}</em></span>
+        <span className="typewriter-text">{text}<span className="typewriter-cursor" /></span>
+      </div>
+      <span className="stack-cycle" aria-hidden="true">
+        <span>{String(word + 1).padStart(2, '0')}/{String(heroStacks.length).padStart(2, '0')}</span>
+        <i title="Next stack">↻</i>
+      </span>
+    </button>
   );
 }
 
+function formatManilaTime() {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Manila',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(new Date());
+  } catch {
+    return '';
+  }
+}
+
 function Hero({ ready }) {
+  const cardRef = React.useRef(null);
+  const [time, setTime] = React.useState(formatManilaTime);
+  const [copied, setCopied] = React.useState(false);
+
+  React.useEffect(() => {
+    const interval = window.setInterval(() => setTime(formatManilaTime()), 30000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const handlePointerMove = event => {
+    const card = cardRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACTS[0].val);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = email;
+    }
+  };
+
   return (
     <section className="hero shell" aria-labelledby="intro-title">
       <div className="hero-presentation">
-      <div className={'hero-content' + (ready ? ' is-ready' : '')}>
-        <p className="hero-greeting"><span className="greeting-line" aria-hidden="true" />Hi there! I'm <strong>Geoffrey Nash.</strong></p>
-        <h1 id="intro-title"><span className="hero-heading-accent">Welcome to</span><span>my <span className="portfolio-word">portfolio<svg viewBox="0 0 360 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12C93 2 244 1 354 8M19 17C112 8 245 8 329 12" /></svg></span><span className="period">.</span></span></h1>
-        <TechTypewriter active={ready} />
-        <p className="hero-intro">
+      <div
+        ref={cardRef}
+        className={'hero-content' + (ready ? ' is-ready' : '')}
+        onPointerMove={handlePointerMove}
+      >
+        <div className="hero-topline hero-stagger-1">
+          <p className="hero-greeting"><span className="greeting-line" aria-hidden="true" />Hi there! I'm <strong>Geoffrey Nash.</strong></p>
+          {time && <span className="hero-live-pill" aria-label={`Local time in Philippines: ${time}`}><i aria-hidden="true" />PH · {time}</span>}
+        </div>
+        <h1 id="intro-title" className="hero-stagger-2"><span className="hero-heading-accent">Welcome to</span><span>my <span className="portfolio-word">portfolio<svg viewBox="0 0 360 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12C93 2 244 1 354 8M19 17C112 8 245 8 329 12" /></svg></span><span className="period hero-period">.</span></span></h1>
+        <div className="hero-stagger-3"><TechTypewriter active={ready} /></div>
+        <p className="hero-intro hero-stagger-4">
           I turn ideas into clean, thoughtful websites and web apps. Currently building <a href="#learnmatch">LearnMatch</a>,
           helping Filipino students find the right college course.
         </p>
-        <div className="hero-actions">
+        <div className="hero-actions hero-stagger-5">
           <a className="button button-primary" href="#projects">View my work <Arrow direction="down" /></a>
           <a className="button button-secondary" href={email}>Get in touch <Arrow /></a>
+          <button type="button" className={'hero-copy-btn' + (copied ? ' is-copied' : '')} onClick={handleCopyEmail} aria-live="polite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {copied ? <path d="m5 13 4 4L19 7" /> : <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>}
+            </svg>
+            <span>{copied ? 'Email copied!' : 'Copy email'}</span>
+          </button>
         </div>
       </div>
       <IdentityBadge active={ready} />
@@ -203,18 +355,28 @@ function About() {
         </div>
         <PortraitReveal />
         <div className="about-copy">
-          <h3>Thoughtful design.<br />Functional code.</h3>
-          <p>I'm a web developer and freelancer who enjoys bringing ideas to life through code and design. I build responsive websites and web apps with React, Node.js, and modern web tools.</p>
-          <p>Currently, I'm developing <a href="#learnmatch">LearnMatch</a> to help Filipino senior high school students explore college courses through their personality, skills, and interests.</p>
-          <p>Beyond development, I also work in graphic design and video editing.</p>
+          <h3>Curious by nature.<br />Detail-driven by habit.</h3>
+          <p>I'm an IT student at STI College San Jose Del Monte who loves figuring out how things work—and how to make them feel effortless for the people using them.</p>
+          <p>Whether I'm taking on a freelance site, designing visuals, or editing a video, I care about the small touches: clean structure, smooth flow, and work that feels intentional rather than rushed.</p>
+          <p>Off the clock, I'm usually exploring new tools, unwinding with late-night playlists, or recharging with coffee before jumping into the next build.</p>
           <a className="about-work-link" href="#projects">Explore my work <Arrow /></a>
         </div>
       </div>
       <dl className="stats">
-        {STATS.map(({ num, label }) => (
-          <div key={label}>
+        {STATS.map(({ num, label, note, icon }) => (
+          <div className="stat-card" key={label}>
+            <div className="stat-top">
+              <dd>{num}</dd>
+              <span className="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  {icon === 'projects' ? <><rect x="3" y="4" width="18" height="14" rx="2.5" /><path d="m9 9-2 2 2 2m6-4 2 2-2 2M8 21h8" /></>
+                    : icon === 'clients' ? <><circle cx="9" cy="8" r="3" /><path d="M3 20v-2.5a5.5 5.5 0 0 1 11 0V20m3.5-11.5 1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L14.5 10.8l2-.3 1-2Z" /></>
+                    : <><path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm12 1h2a2.5 2.5 0 0 1 0 5h-2M7 4c0 1.2 1 1.5 1 2.5M11 4c0 1.2 1 1.5 1 2.5" /></>}
+                </svg>
+              </span>
+            </div>
             <dt>{label}</dt>
-            <dd>{num}</dd>
+            <span className="stat-note">{note}</span>
           </div>
         ))}
       </dl>
